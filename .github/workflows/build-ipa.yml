@@ -9,13 +9,10 @@ jobs:
   build-ipa:
     runs-on: macos-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: main
-
       - name: Compile Swift & Package IPA
         run: |
+          git clone --depth 1 https://github.com/hluc4599-rgb/Panel-Windyz.git repo
+          cd repo
           mkdir -p Payload/VIPPanelFF.app
           SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
           swiftc ios/App.swift \
@@ -40,7 +37,7 @@ jobs:
             cp icon.png Payload/VIPPanelFF.app/AppIcon.png
           fi
           
-          zip -r VIPPanelFF-unsigned.ipa Payload
+          zip -r ../VIPPanelFF-unsigned.ipa Payload
 
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
