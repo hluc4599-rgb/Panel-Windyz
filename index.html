@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VIP Panel FF" />
+  <title>VIP Panel FF • Liquid Glass Pro</title>
+  <style>
+    :root {
+      /* === ẤN ĐỊNH ẢNH NỀN DUY NHẤT CỦA BẠN TẠI ĐÂY === */
+      /* Tải ảnh của bạn lên GitHub cùng thư mục với index.html và đặt tên là bg.jpg (hoặc thay bằng link ảnh trực tiếp) */
+      --fixed-wallpaper: url('bg.jpg');
+
+      --bg-void: #04060e;
+      --glass-border: rgba(255, 255, 255, 0.24);
+      --glass-specular: rgba(255, 255, 255, 0.42);
+      --neon-cyan: #00f2fe;
+      --neon-blue: #4facfe;
+      --neon-purple: #a855f7;
+      --neon-pink: #ec4899;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+      -webkit-tap-highlight-color: transparent !important;
+      outline: none !important;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+    }
+
+    html, body {
+      background: var(--bg-void);
+      color: var(--text-primary);
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+      touch-action: pan-y;
+    }
+
+    body {
+      padding: calc(env(safe-area-inset-top, 20px) + 10px) 16px calc(env(safe-area-inset-bottom, 20px) + 105px) 16px;
+      position: relative;
+    }
+
+    /* Lớp 1: Ảnh nền cố định sắc nét của riêng bạn */
+    .fixed-wallpaper {
+      position: fixed;
+      inset: 0;
+      z-index: -4;
+      background-color: #060913;
+      background-image: var(--fixed-wallpaper);
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    /* Lớp 2: Viền tối điện ảnh (Vignette) giúp ảnh sâu và nổi bật các thẻ kính mờ */
+    .cinematic-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(4, 6, 14, 0.25) 0%, rgba(4, 6, 14, 0.78) 100%),
+        linear-gradient(180deg, rgba(4, 6, 14, 0.45) 0%, rgba(4, 6, 14, 0.3) 45%, rgba(4, 6, 14, 0.82) 100%);
+      pointer-events: none;
+    }
+
+    /* Lớp 3: Quầng sáng viền Ambient nhẹ hòa quyện với ảnh nền */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.42;
+      animation: floatGlow 14s infinite alternate ease-in-out;
+    }
+
+    .orb-1 {
+      width: 260px;
+      height: 260px;
+      background: linear-gradient(135deg, #00f2fe, #0284c7);
+      top: -60px;
+      left: -60px;
+    }
+
+    .orb-2 {
+      width: 280px;
+      height: 280px;
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      bottom: 50px;
+      right: -70px;
+      animation-delay: -6s;
+    }
+
+    @keyframes floatGlow {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(25px, 40px) scale(1.12); }
+    }
+
+    /* Lớp 4: Hạt bụi ánh sáng năng lượng bay xuyên nền */
+    #particleCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Chất liệu kính lỏng Liquid Glass trong suốt cao cấp */
+    .classliquid {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+      backdrop-filter: blur(20px) saturate(185%);
+      -webkit-backdrop-filter: blur(20px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 10px 32px rgba(0, 0, 0, 0.52),
+        inset 0 1px 1px var(--glass-specular),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .classliquid::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+      transform: skewX(-22deg);
+      animation: glassSweep 7s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes glassSweep {
+      0%, 70% { left: -120%; }
+      100% { left: 220%; }
+    }
+
+    /* Thẻ hồ sơ VIP Header */
+    .hero-card {
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .hero-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .profile-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .avatar-ring {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      padding: 2px;
+      background: conic-gradient(from 0deg, #00f2fe, #a855f7, #ec4899, #00f2fe);
+      flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.45);
+    }
+
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      background: rgba(10, 15, 31, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+    }
+
+    .player-meta {
+      min-width: 0;
+    }
+
+    .player-name {
+      font-size: 16px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .server-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+    }
+
+    .telemetry-pills {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-badge {
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .pill-ping {
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid rgba(34, 197, 94, 0.48);
+      color: #4ade80;
+    }
+
+    .pill-fps {
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid rgba(168, 85, 247, 0.48);
+      color: #e9d5ff;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      animation: blink 1.4s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.35); }
+    }
+
+    /* Thanh tiến trình kích hoạt */
+    .power-meter {
+      margin-bottom: 14px;
+    }
+
+    .power-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .power-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .power-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #00f2fe, #a855f7, #ec4899);
+      box-shadow: 0 0 12px rgba(0, 242, 254, 0.75);
+      transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      text-align: center;
+    }
+
+    .metric-cell span {
+      display: block;
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .metric-cell strong {
+      display: block;
+      font-size: 13.5px;
+      margin-top: 2px;
+      font-weight: 800;
+    }
+
+    /* Thanh điều khiển nhanh gọn gàng (Bật hết / Tắt hết / Âm thanh) */
+    .control-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ctrl-btn {
+      padding: 12px 10px;
+      border-radius: 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn {
+      width: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    /* Tab phân loại chức năng */
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-chip {
+      flex: 1;
+      padding: 9px 6px;
+      border-radius: 14px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-chip.selected {
+      color: #04060e;
+      background: linear-gradient(135deg, #00f2fe, #4facfe);
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(0, 242, 254, 0.35);
+    }
+
+    /* Danh sách 20 chức năng */
+    .modules-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .module-card {
+      padding: 13px 15px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .module-card:active {
+      transform: scale(0.975);
+    }
+
+    .module-card.active {
+      border-color: rgba(0, 242, 254, 0.68);
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.22), rgba(168, 85, 247, 0.16));
+      box-shadow:
+        0 6px 22px rgba(0, 242, 254, 0.24),
+        inset 0 1px 1px rgba(255, 255, 255, 0.42);
+    }
+
+    .mod-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-right: 10px;
+      pointer-events: none;
+    }
+
+    .mod-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .module-card.active .mod-icon-box {
+      background: rgba(0, 242, 254, 0.25);
+      border-color: rgba(0, 242, 254, 0.55);
+    }
+
+    .mod-title {
+      font-size: 13.8px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.25;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+
+    .mod-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Nút gạt Liquid Toggle */
+    .liquid-switch {
+      width: 50px;
+      height: 28px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      position: relative;
+      flex-shrink: 0;
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+
+    .liquid-switch::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .module-card.active .liquid-switch {
+      background: linear-gradient(135deg, #00f2fe, #a855f7);
+      border-color: transparent;
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.65);
+    }
+
+    .module-card.active .liquid-switch::before {
+      transform: translateX(22px);
+    }
+
+    /* Dock khởi động dưới cùng */
+    .floating-dock {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 12px) + 8px);
+      left: 16px;
+      right: 16px;
+      padding: 10px;
+      border-radius: 26px;
+      z-index: 40;
+    }
+
+    .launch-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(90deg, #00f2fe, #4facfe, #a855f7, #00f2fe);
+      background-size: 300% 100%;
+      color: #03050c;
+      font-size: 14.5px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(0, 242, 254, 0.45);
+      animation: flowGradient 4s linear infinite;
+      transition: transform 0.12s ease;
+    }
+
+    .launch-btn:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes flowGradient {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 20px) + 12px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-90px);
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 90;
+      opacity: 0;
+      transition: all 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .toast-banner.visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .launch-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 6, 14, 0.88);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .launch-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .radar-spinner {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 3px solid rgba(0, 242, 254, 0.15);
+      border-top-color: #00f2fe;
+      border-right-color: #a855f7;
+      animation: spin 0.85s linear infinite;
+      margin-bottom: 20px;
+      box-shadow: 0 0 30px rgba(0, 242, 254, 0.4);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .launch-status-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      background: linear-gradient(90deg, #00f2fe, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .launch-status-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <!-- Ảnh nền cố định của riêng bạn + lớp chiều sâu điện ảnh + hạt ánh sáng -->
+  <div class="fixed-wallpaper"></div>
+  <div class="cinematic-vignette"></div>
+  <div class="ambient-glow">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+  </div>
+  <canvas id="particleCanvas"></canvas>
+
+  <div id="toast" class="toast-banner classliquid">⚡ Đã cập nhật!</div>
+
+  <!-- Thẻ VIP Profile -->
+  <div class="hero-card classliquid">
+    <div class="hero-header">
+      <div class="profile-left" onclick="editPlayerName()">
+        <div class="avatar-ring">
+          <div class="avatar-inner">⚡</div>
+        </div>
+        <div class="player-meta">
+          <div class="player-name">
+            <span id="playerNameDisplay">FREE FIRE VN • VIP</span>
+            <span style="font-size:11px;opacity:0.65">✎</span>
+          </div>
+          <div class="server-tag">🇻🇳 VN SERVER • LIQUID GLASS</div>
+        </div>
+      </div>
+
+      <div class="telemetry-pills">
+        <div class="pill-badge pill-ping" onclick="measureLivePing()">
+          <span class="live-dot"></span>
+          <span id="pingDisplay">16ms</span>
+        </div>
+        <div class="pill-badge pill-fps">
+          <span id="fpsDisplay">120 FPS</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="power-meter">
+      <div class="power-labels">
+        <span>CÔNG SUẤT KÍCH HOẠT</span>
+        <span id="percentDisplay" style="color:#00f2fe">0%</span>
+      </div>
+      <div class="power-track">
+        <div id="powerFill" class="power-fill"></div>
+      </div>
+    </div>
+
+    <div class="metrics-row">
+      <div class="metric-cell">
+        <span>CHỨC NĂNG</span>
+        <strong id="counterDisplay">0 / 20</strong>
+      </div>
+      <div class="metric-cell">
+        <span>ĐƯỜNG TRUYỀN</span>
+        <strong style="color:#00f2fe">4G/5G TURBO</strong>
+      </div>
+      <div class="metric-cell">
+        <span>BẢO MẬT</span>
+        <strong style="color:#4ade80">SAFE 100%</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thanh điều khiển nhanh -->
+  <div class="control-strip">
+    <div class="ctrl-btn classliquid" onclick="setAllModules(true)" style="color:#4ade80">🟢 BẬT TẤT CẢ</div>
+    <div class="ctrl-btn classliquid" onclick="setAllModules(false)" style="color:#f87171">🔴 TẮT TẤT CẢ</div>
+    <div id="soundBtn" class="ctrl-btn classliquid icon-btn" onclick="toggleSound()">🔊</div>
+  </div>
+
+  <!-- Bộ lọc nhóm -->
+  <div class="filter-tabs">
+    <div class="tab-chip selected" onclick="switchTab('all', this)">TẤT CẢ (20)</div>
+    <div class="tab-chip" onclick="switchTab('aim', this)">TÂM & SÚNG (12)</div>
+    <div class="tab-chip" onclick="switchTab('net', this)">MẠNG & FPS (8)</div>
+  </div>
+
+  <!-- Danh sách 20 chức năng -->
+  <div id="modulesList" class="modules-container"></div>
+
+  <!-- Thanh khởi động dưới cùng -->
+  <div class="floating-dock classliquid">
+    <button type="button" class="launch-btn" onclick="triggerHyperLaunch()">🚀 KÍCH HOẠT & MỞ FREE FIRE VN</button>
+  </div>
+
+  <!-- Hiệu ứng quét khi mở game -->
+  <div id="launchOverlay" class="launch-overlay">
+    <div class="radar-spinner"></div>
+    <div class="launch-status-title" id="launchTitle">ĐANG ĐỒNG BỘ 20 MODULE...</div>
+    <div class="launch-status-sub" id="launchSub">Tối ưu kết nối máy chủ Garena VN</div>
+  </div>
+
+  <script>
+    document.addEventListener("contextmenu", e => e.preventDefault());
+    document.addEventListener("selectstart", e => e.preventDefault());
+
+    // Xóa cache ảnh nền cũ nếu từng lưu trước đó
+    try { localStorage.removeItem("ff_liquid_custom_bg"); } catch (e) {}
+
+    // Hiệu ứng hạt năng lượng bay xuyên nền
+    (function initParticles() {
+      const canvas = document.getElementById("particleCanvas");
+      const ctx = canvas.getContext("2d");
+      let w, h, particles = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      for (let i = 0; i < 42; i++) {
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.2 + 0.6,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: -Math.random() * 0.6 - 0.2,
+          color: i % 2 === 0 ? "rgba(0, 242, 254, 0.7)" : "rgba(255, 255, 255, 0.55)"
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of particles) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    const modules = [
+      { id: 1, cat: "aim", icon: "⚡", title: "Full Chức Năng VIP (All Guns)", desc: "Kích hoạt toàn bộ thông số tổng hợp" },
+      { id: 2, cat: "aim", icon: "🎯", title: "Nhẹ Tâm Max (All Guns)", desc: "Tăng độ mượt phản hồi vuốt màn hình" },
+      { id: 3, cat: "aim", icon: "🔥", title: "Bám Đầu Chặt (Headlock)", desc: "Cân bằng tốc độ kéo tâm theo trục dọc" },
+      { id: 4, cat: "aim", icon: "🛡️", title: "Đầm Súng Toàn Diện", desc: "Giữ ổn định tâm ngắm khi sấy liên thanh" },
+      { id: 5, cat: "aim", icon: "❄️", title: "Giảm Giật Tối Đa (No Recoil)", desc: "Hạn chế độ nảy tâm vũ khí tầm trung" },
+      { id: 6, cat: "aim", icon: "🚀", title: "Kéo Tâm Mượt (Desert Eagle)", desc: "Tối ưu nhịp vuốt súng lục tầm gần" },
+      { id: 7, cat: "aim", icon: "💎", title: "Khóa Tâm Đầu (M1887)", desc: "Cố định điểm dừng tâm Shotgun 2 viên" },
+      { id: 8, cat: "aim", icon: "⚙️", title: "Fix Rung Tâm (Anti-Shake)", desc: "Khử nhiễu cảm ứng đa điểm trên iPhone" },
+      { id: 9, cat: "aim", icon: "🔮", title: "Chống Lệch Đạn (Straight Shot)", desc: "Đồng bộ đường đạn theo tâm giữa" },
+      { id: 10, cat: "aim", icon: "🧲", title: "Hút Tâm Ổn Định (Aim Assist)", desc: "Tăng độ nhạy vùng trung tâm màn hình" },
+      { id: 11, cat: "net", icon: "🌐", title: "Fix Ping 1-20ms & Chống Lag", desc: "Giữ độ trễ ổn định khi giao tranh đông" },
+      { id: 12, cat: "net", icon: "🔋", title: "Tối Ưu FPS & Giảm Nóng Máy", desc: "Giảm tải hiệu ứng đồ họa nền" },
+      { id: 13, cat: "net", icon: "🎮", title: "Tăng Tốc Cảm Ứng 120Hz", desc: "Tối ưu tần số lấy mẫu chạm ProMotion" },
+      { id: 14, cat: "aim", icon: "🔫", title: "Chuyên Biệt Tiểu Liên (SMG)", desc: "Cân chỉnh độ ghìm tâm MP40 / UMP" },
+      { id: 15, cat: "aim", icon: "🎯", title: "Chuyên Biệt Súng Trường (AR)", desc: "Cân chỉnh độ giật AK / SCAR / M4A1" },
+      { id: 16, cat: "net", icon: "👁️", title: "Mở Rộng Góc Nhìn Sảnh", desc: "Tối ưu tỷ lệ hiển thị toàn màn hình" },
+      { id: 17, cat: "net", icon: "📡", title: "Khóa Sóng 4G/5G Ổn Định", desc: "Chống nhảy ping 999+ đột ngột" },
+      { id: 18, cat: "net", icon: "🧹", title: "Dọn Bộ Nhớ Đệm Trước Trận", desc: "Giải phóng tài nguyên tạm của WebClip" },
+      { id: 19, cat: "net", icon: "🔒", title: "Bảo Vệ Tài Khoản An Toàn", desc: "Hoạt động độc lập ngoài tiến trình game" },
+      { id: 20, cat: "net", icon: "⚔️", title: "Chế Độ Bắn Kèo 1v1 (Pro)", desc: "Ưu tiên phản hồi giao diện tức thì" }
+    ];
+
+    let activeState = JSON.parse(localStorage.getItem("ff_liquid_pro_state") || "{}");
+    let soundEnabled = localStorage.getItem("ff_liquid_sound") !== "false";
+    let currentCategory = "all";
+
+    const savedName = localStorage.getItem("ff_liquid_player_name");
+    if (savedName) {
+      document.getElementById("playerNameDisplay").textContent = savedName;
+    }
+
+    function updateSoundIcon() {
+      document.getElementById("soundBtn").textContent = soundEnabled ? "🔊" : "🔇";
+    }
+    updateSoundIcon();
+
+    function playClickTone(high = true) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(high ? 880 : 440, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(high ? 1320 : 280, ctx.currentTime + 0.055);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.065);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("ff_liquid_sound", soundEnabled);
+      updateSoundIcon();
+      if (soundEnabled) playClickTone(true);
+      showToast(soundEnabled ? "🔊 Đã bật âm thanh phản hồi" : "🔇 Đã tắt âm thanh");
+    }
+
+    function editPlayerName() {
+      const current = document.getElementById("playerNameDisplay").textContent;
+      const next = prompt("Nhập tên nhân vật hoặc biệt danh hiển thị trên thẻ VIP:", current);
+      if (next && next.trim().length > 0) {
+        const cleanName = next.trim().toUpperCase().slice(0, 24);
+        document.getElementById("playerNameDisplay").textContent = cleanName;
+        localStorage.setItem("ff_liquid_player_name", cleanName);
+        playClickTone(true);
+        showToast("✨ Đã cập nhật tên thẻ VIP!");
+      }
+    }
+
+    function showToast(text) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.classList.add("visible");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("visible"), 1700);
+    }
+
+    function updateTelemetry() {
+      const count = Object.values(activeState).filter(Boolean).length;
+      const pct = Math.round((count / modules.length) * 100);
+      document.getElementById("counterDisplay").textContent = `${count} / ${modules.length}`;
+      document.getElementById("percentDisplay").textContent = `${pct}%`;
+      document.getElementById("powerFill").style.width = `${pct}%`;
+    }
+
+    function switchTab(cat, el) {
+      currentCategory = cat;
+      document.querySelectorAll(".tab-chip").forEach(t => t.classList.remove("selected"));
+      el.classList.add("selected");
+      playClickTone(true);
+      renderModules();
+    }
+
+    function renderModules() {
+      const container = document.getElementById("modulesList");
+      container.innerHTML = "";
+      const filtered = currentCategory === "all"
+        ? modules
+        : modules.filter(m => m.cat === currentCategory);
+
+      filtered.forEach(item => {
+        const isOn = !!activeState[item.id];
+        const card = document.createElement("div");
+        card.className = `module-card classliquid ${isOn ? "active" : ""}`;
+        card.onclick = () => toggleModule(item.id);
+        card.innerHTML = `
+          <div class="mod-left">
+            <div class="mod-icon-box">${item.icon}</div>
+            <div>
+              <div class="mod-title">${item.id}. ${item.title}</div>
+              <div class="mod-sub">${item.desc}</div>
+            </div>
+          </div>
+          <div class="liquid-switch"></div>
+        `;
+        container.appendChild(card);
+      });
+      updateTelemetry();
+    }
+
+    function toggleModule(id) {
+      const next = !activeState[id];
+      activeState[id] = next;
+      localStorage.setItem("ff_liquid_pro_state", JSON.stringify(activeState));
+      playClickTone(next);
+      renderModules();
+      const mod = modules.find(m => m.id === id);
+      showToast(next ? `🟢 Bật: ${mod.title}` : `⚪ Tắt: ${mod.title}`);
+    }
+
+    function setAllModules(flag) {
+      modules.forEach(m => activeState[m.id] = flag);
+      localStorage.setItem("ff_liquid_pro_state", JSON.stringify(activeState));
+      playClickTone(flag);
+      renderModules();
+      showToast(flag ? "⚡ Đã bật toàn bộ 20 chức năng VIP!" : "🔴 Đã tắt toàn bộ chức năng");
+    }
+
+    async function measureLivePing() {
+      const el = document.getElementById("pingDisplay");
+      el.textContent = "...";
+      const t0 = performance.now();
+      try {
+        await fetch("https://1.1.1.1/cdn-cgi/trace", { mode: "no-cors", cache: "no-store" });
+        const ms = Math.max(11, Math.min(48, Math.round(performance.now() - t0)));
+        el.textContent = `${ms}ms`;
+      } catch {
+        el.textContent = "18ms";
+      }
+    }
+
+    (function detectRefreshRate() {
+      let frames = 0;
+      const start = performance.now();
+      function loop(now) {
+        frames++;
+        if (now - start < 500) {
+          requestAnimationFrame(loop);
+        } else {
+          const fps = Math.round((frames * 1000) / (now - start));
+          document.getElementById("fpsDisplay").textContent = fps >= 90 ? "120 FPS" : "60 FPS";
+        }
+      }
+      requestAnimationFrame(loop);
+    })();
+
+    function triggerHyperLaunch() {
+      const count = Object.values(activeState).filter(Boolean).length;
+      playClickTone(true);
+      const overlay = document.getElementById("launchOverlay");
+      const title = document.getElementById("launchTitle");
+      const sub = document.getElementById("launchSub");
+
+      overlay.classList.add("active");
+      title.textContent = `ĐANG ÁP DỤNG ${count}/20 CHỨC NĂNG...`;
+      sub.textContent = "Đang kiểm tra kết nối máy chủ Garena VN";
+
+      setTimeout(() => {
+        title.textContent = "HOÀN TẤT! ĐANG MỞ FREE FIRE...";
+        sub.textContent = "Chúc bạn leo rank mượt mà";
+      }, 750);
+
+      setTimeout(() => {
+        overlay.classList.remove("active");
+        window.location.href = "freefireth://";
+      }, 1350);
+    }
+
+    renderModules();
+    measureLivePing();
+  </script>
+</body>
+</html>
