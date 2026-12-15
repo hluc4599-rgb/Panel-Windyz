@@ -1,0 +1,47 @@
+name: Build VIP Panel FF IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile Swift & Package IPA
+        run: |
+          mkdir -p Payload/VIPPanelFF.app
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          swiftc ios/App.swift \
+            -sdk "$SDK_PATH" \
+            -target arm64-apple-ios14.0 \
+            -framework UIKit \
+            -framework WebKit \
+            -o Payload/VIPPanelFF.app/VIPPanelFF
+          
+          cp ios/Info.plist Payload/VIPPanelFF.app/Info.plist
+          cp index.html Payload/VIPPanelFF.app/index.html
+          
+          if [ -f "bg.mp4" ]; then
+            cp bg.mp4 Payload/VIPPanelFF.app/bg.mp4
+          fi
+
+          if [ -f "bg.jpg" ]; then
+            cp bg.jpg Payload/VIPPanelFF.app/bg.jpg
+          fi
+
+          if [ -f "icon.png" ]; then
+            cp icon.png Payload/VIPPanelFF.app/AppIcon.png
+          fi
+          
+          zip -r VIPPanelFF-unsigned.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VIPPanelFF-unsigned
+          path: VIPPanelFF-unsigned.ipa
