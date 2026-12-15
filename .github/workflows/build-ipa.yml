@@ -11,32 +11,33 @@ jobs:
     steps:
       - name: Compile Swift & Package IPA
         run: |
+          set -e
           git clone --depth 1 https://github.com/hluc4599-rgb/Panel-Windyz.git repo
           cd repo
+
+          SWIFT_FILE=$(find . -maxdepth 3 -iname "App.swift" | head -n 1)
+          PLIST_FILE=$(find . -maxdepth 3 -iname "Info.plist" | head -n 1)
+          HTML_FILE=$(find . -maxdepth 3 -iname "index.html" | head -n 1)
+
           mkdir -p Payload/VIPPanelFF.app
           SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
-          swiftc ios/App.swift \
+          swiftc -parse-as-library "$SWIFT_FILE" \
             -sdk "$SDK_PATH" \
             -target arm64-apple-ios14.0 \
             -framework UIKit \
             -framework WebKit \
             -o Payload/VIPPanelFF.app/VIPPanelFF
-          
-          cp ios/Info.plist Payload/VIPPanelFF.app/Info.plist
-          cp index.html Payload/VIPPanelFF.app/index.html
-          
-          if [ -f "bg.mp4" ]; then
-            cp bg.mp4 Payload/VIPPanelFF.app/bg.mp4
-          fi
 
-          if [ -f "bg.jpg" ]; then
-            cp bg.jpg Payload/VIPPanelFF.app/bg.jpg
-          fi
+          cp "$PLIST_FILE" Payload/VIPPanelFF.app/Info.plist
+          cp "$HTML_FILE" Payload/VIPPanelFF.app/index.html
 
-          if [ -f "icon.png" ]; then
-            cp icon.png Payload/VIPPanelFF.app/AppIcon.png
-          fi
-          
+          for f in bg.mp4 bg.jpg icon.png; do
+            FOUND=$(find . -maxdepth 3 -iname "$f" | head -n 1)
+            if [ -n "$FOUND" ]; then
+              cp "$FOUND" "Payload/VIPPanelFF.app/$f"
+            fi
+          done
+
           zip -r ../VIPPanelFF-unsigned.ipa Payload
 
       - name: Upload IPA Artifact
